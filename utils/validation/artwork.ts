@@ -4,17 +4,34 @@ export type ArtworkFormValues = {
   title: string;
   date: string;
   description: string;
+  ctaLabel: string;
+  ctaLink: string;
   galleryImage: string;
   images: ArtMedia[];
   categories: number[];
 };
 
-export type ArtworkFormField = "title" | "date" | "description" | "images";
+export type ArtworkFormField =
+  | "title"
+  | "date"
+  | "description"
+  | "ctaLabel"
+  | "ctaLink"
+  | "images";
 
 export type ArtworkFormState = {
   error?: string;
   fieldErrors?: Partial<Record<ArtworkFormField, string>>;
 };
+
+function isHttpUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
 
 function getTextValue(formData: FormData, field: string) {
   const value = formData.get(field);
@@ -61,6 +78,8 @@ export function parseArtworkFormData(formData: FormData): ArtworkFormValues {
     title: getTextValue(formData, "title"),
     date: getTextValue(formData, "date"),
     description: getTextValue(formData, "description"),
+    ctaLabel: getTextValue(formData, "ctaLabel"),
+    ctaLink: getTextValue(formData, "ctaLink"),
     galleryImage: getTextValue(formData, "galleryImage"),
     images: parseMediaUrls(getTextValue(formData, "images")),
     categories: formData.getAll("categories").flatMap((value) => {
@@ -78,6 +97,15 @@ export function validateArtwork(values: ArtworkFormValues): ArtworkFormState {
     fieldErrors.date = "Enter a valid date.";
   }
   if (!values.description) fieldErrors.description = "Description is required.";
+  if (values.ctaLabel && !values.ctaLink) {
+    fieldErrors.ctaLink = "Add a link for the button.";
+  }
+  if (values.ctaLink && !values.ctaLabel) {
+    fieldErrors.ctaLabel = "Add a label for the button.";
+  }
+  if (values.ctaLink && !isHttpUrl(values.ctaLink)) {
+    fieldErrors.ctaLink = "Enter a valid http or https link.";
+  }
   if (values.images.length === 0) {
     fieldErrors.images = "Add at least one image or video URL.";
   }

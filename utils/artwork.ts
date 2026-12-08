@@ -5,6 +5,8 @@ export type Artwork = {
   title: string;
   date: string;
   description: string;
+  ctaLabel?: string;
+  ctaLink?: string;
   images: ArtMedia[];
   galleryImage?: string;
   visible: boolean;

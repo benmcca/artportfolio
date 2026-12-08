@@ -37,7 +37,7 @@ export default async function EditArtworkPage({
     supabase
       .from("artwork")
       .select(
-        "id, title, date, description, images, gallery_image, artwork_categories(category_id)",
+        "id, title, date, description, cta_label, cta_link, images, gallery_image, artwork_categories(category_id)",
       )
       .eq("id", artworkId)
       .maybeSingle(),
@@ -70,6 +70,8 @@ export default async function EditArtworkPage({
             title: artwork.title,
             date: artwork.date,
             description: artwork.description,
+            ctaLabel: artwork.cta_label ?? "",
+            ctaLink: artwork.cta_link ?? "",
             galleryImage: artwork.gallery_image ?? "",
             images: artwork.images as ArtMedia[],
             categories: (artwork.artwork_categories as CategoryRow[]).map(

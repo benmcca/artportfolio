@@ -256,6 +256,37 @@ export default function ArtworkForm({
         )}
       </label>
 
+      <fieldset>
+        <legend className="text-sm text-muted-foreground">
+          Call to action
+        </legend>
+        <div className="mt-2 grid grid-cols-3 gap-2">
+          <input
+            id="ctaLabel"
+            name="ctaLabel"
+            aria-label="Button label"
+            placeholder="Button label"
+            defaultValue={initialValues.ctaLabel}
+            className="col-span-1 min-w-0 rounded border border-sidebar-border bg-surface px-3 py-3 text-foreground outline-none focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/30"
+          />
+          <input
+            id="ctaLink"
+            name="ctaLink"
+            type="url"
+            inputMode="url"
+            aria-label="Button link"
+            placeholder="https://"
+            defaultValue={initialValues.ctaLink}
+            className="col-span-2 min-w-0 rounded border border-sidebar-border bg-surface px-3 py-3 text-foreground outline-none focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/30"
+          />
+        </div>
+        {(state.fieldErrors?.ctaLabel || state.fieldErrors?.ctaLink) && (
+          <p className="mt-2 text-xs text-red-300">
+            {state.fieldErrors.ctaLabel ?? state.fieldErrors.ctaLink}
+          </p>
+        )}
+      </fieldset>
+
       <label
         className="block text-sm text-muted-foreground"
         htmlFor="imageUpload"

@@ -60,6 +60,8 @@ export default async function ArtworkPage({
         title: data.title,
         date: data.date,
         description: data.description,
+        ctaLabel: data.cta_label ?? undefined,
+        ctaLink: data.cta_link ?? undefined,
         images: data.images as Artwork["images"],
         galleryImage: data.gallery_image ?? undefined,
         visible: data.visible,
@@ -141,6 +143,16 @@ export default async function ArtworkPage({
               >
                 {artwork.description}
               </ReactMarkdown>
+              {artwork.ctaLabel && artwork.ctaLink && (
+                <a
+                  href={artwork.ctaLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-block rounded bg-sidebar-active px-4 py-3 text-sm font-bold text-sidebar-active-foreground transition hover:opacity-90"
+                >
+                  {artwork.ctaLabel}
+                </a>
+              )}
             </div>
           </StickyTextPanel>
         </div>

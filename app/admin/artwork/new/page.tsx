@@ -45,6 +45,8 @@ export default async function NewArtworkPage() {
             title: "",
             date: "",
             description: "",
+            ctaLabel: "",
+            ctaLink: "",
             galleryImage: "",
             images: [],
             categories: [],
