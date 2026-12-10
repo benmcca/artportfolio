@@ -219,6 +219,16 @@ export default function ArtworkForm({
         )}
       </label>
 
+      <label className="block text-sm text-muted-foreground" htmlFor="medium">
+        Medium
+        <input
+          id="medium"
+          name="medium"
+          defaultValue={initialValues.medium}
+          className="mt-2 w-full rounded border border-sidebar-border bg-surface px-3 py-3 text-foreground outline-none focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/30"
+        />
+      </label>
+
       <label className="block text-sm text-muted-foreground" htmlFor="date">
         Date
         <input
@@ -232,26 +242,6 @@ export default function ArtworkForm({
         {state.fieldErrors?.date && (
           <span className="mt-2 block text-xs text-red-300">
             {state.fieldErrors.date}
-          </span>
-        )}
-      </label>
-
-      <label
-        className="block text-sm text-muted-foreground"
-        htmlFor="description"
-      >
-        Description
-        <textarea
-          id="description"
-          name="description"
-          required
-          rows={12}
-          defaultValue={initialValues.description}
-          className="mt-2 w-full resize-y rounded border border-sidebar-border bg-surface px-3 py-3 text-foreground outline-none focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/30"
-        />
-        {state.fieldErrors?.description && (
-          <span className="mt-2 block text-xs text-red-300">
-            {state.fieldErrors.description}
           </span>
         )}
       </label>
@@ -286,6 +276,25 @@ export default function ArtworkForm({
           </p>
         )}
       </fieldset>
+
+      <label
+        className="block text-sm text-muted-foreground"
+        htmlFor="description"
+      >
+        Description
+        <textarea
+          id="description"
+          name="description"
+          rows={12}
+          defaultValue={initialValues.description}
+          className="mt-2 w-full resize-y rounded border border-sidebar-border bg-surface px-3 py-3 text-foreground outline-none focus:border-focus-ring focus:ring-2 focus:ring-focus-ring/30"
+        />
+        {state.fieldErrors?.description && (
+          <span className="mt-2 block text-xs text-red-300">
+            {state.fieldErrors.description}
+          </span>
+        )}
+      </label>
 
       <label
         className="block text-sm text-muted-foreground"

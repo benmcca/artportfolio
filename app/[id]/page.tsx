@@ -60,6 +60,7 @@ export default async function ArtworkPage({
         title: data.title,
         date: data.date,
         description: data.description,
+        medium: data.medium ?? undefined,
         ctaLabel: data.cta_label ?? undefined,
         ctaLink: data.cta_link ?? undefined,
         images: data.images as Artwork["images"],
@@ -112,46 +113,53 @@ export default async function ArtworkPage({
                   {artwork.date.slice(0, 4)}
                 </span>
               </h1>
-              <ReactMarkdown
-                components={{
-                  p: ({ children }) => (
-                    <p className="mb-4 text-muted-foreground last:mb-0">
-                      {children}
-                    </p>
-                  ),
-                  h2: ({ children }) => (
-                    <h2 className="mb-3 text-xl font-semibold text-foreground">
-                      {children}
-                    </h2>
-                  ),
-                  h3: ({ children }) => (
-                    <h3 className="mb-2 text-md font-semibold text-foreground">
-                      {children}
-                    </h3>
-                  ),
-                  a: ({ children, href }) => (
-                    <a
-                      href={href}
-                      className="text-foreground underline"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {children}
-                    </a>
-                  ),
-                }}
-              >
-                {artwork.description}
-              </ReactMarkdown>
+              {artwork.medium && (
+                <p className="mb-4 text-muted-foreground">
+                  {artwork.medium}
+                </p>
+              )}
               {artwork.ctaLabel && artwork.ctaLink && (
                 <a
                   href={artwork.ctaLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-2 inline-block rounded bg-sidebar-active px-4 py-3 text-sm font-bold text-sidebar-active-foreground transition hover:opacity-90"
+                  className={`${artwork.medium ? "" : "mt-4 "}mb-4 inline-block rounded bg-sidebar-active px-4 py-3 text-sm font-bold text-sidebar-active-foreground transition hover:opacity-90`}
                 >
                   {artwork.ctaLabel}
                 </a>
+              )}
+              {artwork.description && (
+                <ReactMarkdown
+                  components={{
+                    p: ({ children }) => (
+                      <p className="mb-4 text-muted-foreground last:mb-0">
+                        {children}
+                      </p>
+                    ),
+                    h2: ({ children }) => (
+                      <h2 className="mb-3 text-xl font-semibold text-foreground">
+                        {children}
+                      </h2>
+                    ),
+                    h3: ({ children }) => (
+                      <h3 className="mb-2 text-md font-semibold text-foreground">
+                        {children}
+                      </h3>
+                    ),
+                    a: ({ children, href }) => (
+                      <a
+                        href={href}
+                        className="text-foreground underline"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {children}
+                      </a>
+                    ),
+                  }}
+                >
+                  {artwork.description}
+                </ReactMarkdown>
               )}
             </div>
           </StickyTextPanel>

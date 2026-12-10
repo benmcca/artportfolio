@@ -44,6 +44,7 @@ export default async function NewArtworkPage() {
           initialValues={{
             title: "",
             date: "",
+            medium: "",
             description: "",
             ctaLabel: "",
             ctaLink: "",

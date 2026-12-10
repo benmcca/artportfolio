@@ -3,6 +3,7 @@ import { getYouTubeVideoId, type ArtMedia } from "../artMedia";
 export type ArtworkFormValues = {
   title: string;
   date: string;
+  medium: string;
   description: string;
   ctaLabel: string;
   ctaLink: string;
@@ -14,6 +15,7 @@ export type ArtworkFormValues = {
 export type ArtworkFormField =
   | "title"
   | "date"
+  | "medium"
   | "description"
   | "ctaLabel"
   | "ctaLink"
@@ -77,6 +79,7 @@ export function parseArtworkFormData(formData: FormData): ArtworkFormValues {
   return {
     title: getTextValue(formData, "title"),
     date: getTextValue(formData, "date"),
+    medium: getTextValue(formData, "medium"),
     description: getTextValue(formData, "description"),
     ctaLabel: getTextValue(formData, "ctaLabel"),
     ctaLink: getTextValue(formData, "ctaLink"),
@@ -96,7 +99,6 @@ export function validateArtwork(values: ArtworkFormValues): ArtworkFormState {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(values.date)) {
     fieldErrors.date = "Enter a valid date.";
   }
-  if (!values.description) fieldErrors.description = "Description is required.";
   if (values.ctaLabel && !values.ctaLink) {
     fieldErrors.ctaLink = "Add a link for the button.";
   }

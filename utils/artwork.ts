@@ -4,6 +4,7 @@ export type Artwork = {
   id: number;
   title: string;
   date: string;
+  medium?: string;
   description: string;
   ctaLabel?: string;
   ctaLink?: string;

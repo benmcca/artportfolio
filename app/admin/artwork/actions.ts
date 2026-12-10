@@ -51,6 +51,7 @@ export async function createArtwork(
     .insert({
       title: values.title,
       date: values.date,
+      medium: values.medium || null,
       description: values.description,
       cta_label: values.ctaLabel || null,
       cta_link: values.ctaLink || null,
@@ -86,6 +87,7 @@ export async function updateArtwork(
     .update({
       title: values.title,
       date: values.date,
+      medium: values.medium || null,
       description: values.description,
       cta_label: values.ctaLabel || null,
       cta_link: values.ctaLink || null,
