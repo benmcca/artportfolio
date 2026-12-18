@@ -71,18 +71,43 @@ export function getYouTubeVideoId(url: string) {
 
   if (
     parsedUrl.hostname === "www.youtube.com" ||
-    parsedUrl.hostname === "youtube.com"
+    parsedUrl.hostname === "youtube.com" ||
+    parsedUrl.hostname === "m.youtube.com"
   ) {
     if (parsedUrl.pathname === "/watch") {
       return parsedUrl.searchParams.get("v");
     }
 
-    if (parsedUrl.pathname.startsWith("/embed/")) {
-      return parsedUrl.pathname.split("/")[2];
+    const [section, videoId] = parsedUrl.pathname.split("/").filter(Boolean);
+    if (
+      videoId &&
+      (section === "shorts" ||
+        section === "embed" ||
+        section === "live" ||
+        section === "v")
+    ) {
+      return videoId;
     }
   }
 
   return null;
+}
+
+export function isYouTubeShort(url: string) {
+  try {
+    const parsedUrl = new URL(url);
+    const hostname = parsedUrl.hostname;
+    const isYouTubeHost =
+      hostname === "www.youtube.com" ||
+      hostname === "youtube.com" ||
+      hostname === "m.youtube.com";
+    if (!isYouTubeHost) return false;
+
+    const [section] = parsedUrl.pathname.split("/").filter(Boolean);
+    return section === "shorts";
+  } catch {
+    return false;
+  }
 }
 
 export function getVisibleArtMedia(art: ArtWithMedia) {

@@ -16,6 +16,7 @@ import {
   getImageKitImageUrl,
   getYouTubeVideoId,
   isImageKitUrl,
+  isYouTubeShort,
 } from "../utils/artMedia";
 
 type ImageLightboxProps = {
@@ -27,6 +28,12 @@ function isYouTubeMedia(
   media: ArtMedia,
 ): media is Extract<ArtMedia, { type: "youtube" }> {
   return typeof media !== "string" && media.type === "youtube";
+}
+
+function getYouTubeAspectRatio(
+  media: Extract<ArtMedia, { type: "youtube" }>,
+) {
+  return isYouTubeShort(media.url) ? 3 / 4 : 16 / 9;
 }
 
 function getYouTubeEmbedUrl(media: Extract<ArtMedia, { type: "youtube" }>) {
@@ -63,7 +70,7 @@ function getDesktopRows(images: ArtMedia[], mediaRatios: MediaRatioMap) {
   return rows.map((row) => {
     const ratios = row.map((media) => {
       if (isYouTubeMedia(media)) {
-        return 16 / 9;
+        return getYouTubeAspectRatio(media);
       }
 
       return mediaRatios[getMediaUrl(media)] ?? 1;
@@ -300,14 +307,15 @@ export default function ImageLightbox({ images, title }: ImageLightboxProps) {
           }
 
           if (isYouTubeMedia(media)) {
+            const isShort = isYouTubeShort(media.url);
             return (
               <div
-                className={`${images.length > 1 ? "flex aspect-square items-center justify-center bg-surface" : "aspect-video bg-black"} w-full overflow-hidden rounded`}
+                className={`${isShort ? "aspect-[3/4] bg-black" : images.length > 1 ? "flex aspect-square items-center justify-center bg-surface" : "aspect-video bg-black"} w-full overflow-hidden rounded`}
               >
                 <iframe
                   src={getYouTubeEmbedUrl(media)}
                   title={`${title} video`}
-                  className={`${images.length > 1 ? "aspect-video h-auto" : "h-full"} w-full`}
+                  className={`${isShort || images.length === 1 ? "h-full" : "aspect-video h-auto"} w-full`}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   referrerPolicy="strict-origin-when-cross-origin"
                   allowFullScreen
@@ -484,7 +492,13 @@ export default function ImageLightbox({ images, title }: ImageLightboxProps) {
             )}
 
             {isYouTubeMedia(images[activeIndex]) ? (
-              <div className="aspect-video w-full max-w-full lg:h-full lg:max-h-[calc(100%_-_10rem)] lg:max-w-[calc(100%_-_10rem)]">
+              <div
+                className={
+                  isYouTubeShort(images[activeIndex].url)
+                    ? "aspect-[9/16] h-auto w-[min(100%,calc(min(85dvh,960px)*9/16))] max-w-full"
+                    : "aspect-video w-full max-w-full lg:h-full lg:max-h-[calc(100%_-_10rem)] lg:max-w-[calc(100%_-_10rem)]"
+                }
+              >
                 <iframe
                   src={getYouTubeEmbedUrl(images[activeIndex])}
                   title={`${title} video`}
@@ -649,7 +663,9 @@ function DesktopMediaItem({
   const displayMediaUrl = getImageKitImageUrl(mediaUrl, 1600);
   const mediaAlt =
     mediaIndex === 0 ? title : `${title}, media ${mediaIndex + 1}`;
-  const ratio = isYouTubeMedia(media) ? 16 / 9 : undefined;
+  const ratio = isYouTubeMedia(media)
+    ? getYouTubeAspectRatio(media)
+    : undefined;
   const mediaLoaded = isMediaLoaded(media, loadedImages);
   const shouldReveal = revealImmediately ? mediaLoaded : allMediaLoaded;
 
