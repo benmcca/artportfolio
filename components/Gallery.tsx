@@ -93,8 +93,11 @@ export default function Gallery({ artwork }: { artwork: Artwork[] }) {
                       </>
                     ) : null;
                   })()}
-                  <span className="font-semibold text-lg pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-center text-foreground opacity-0 transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100">
-                    {item.title}
+                  <span className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 px-4 text-center text-foreground opacity-0 transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100">
+                    <span className="text-lg font-semibold">{item.title}</span>
+                    <span className="text-base font-normal italic">
+                      {item.date.slice(0, 4)}
+                    </span>
                   </span>
                 </div>
               </Link>
