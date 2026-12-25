@@ -11,6 +11,8 @@ export type Artwork = {
   images: ArtMedia[];
   galleryImage?: string;
   visible: boolean;
+  pinned: boolean;
+  pinOrder: number | null;
   categories: number[];
 };
 

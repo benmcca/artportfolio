@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { Pin } from "lucide-react";
 import { useState } from "react";
 import { useCategoryFilter } from "./CategoryFilterContext";
 import {
@@ -21,15 +22,23 @@ export default function Gallery({ artwork }: { artwork: Artwork[] }) {
       : (categories.find((category) => category.id === selectedCategory)
           ?.name ?? "Portfolio");
 
-  const filteredArtwork = [...artwork]
-    .filter(
-      (item) =>
-        selectedCategory === "all" ||
-        item.categories.includes(selectedCategory),
-    )
+  const filteredArtwork = artwork.filter(
+    (item) =>
+      selectedCategory === "all" || item.categories.includes(selectedCategory),
+  );
+  const pinnedArtwork = filteredArtwork
+    .filter((item) => item.pinned)
+    .sort(
+      (firstArtwork, secondArtwork) =>
+        (firstArtwork.pinOrder ?? Number.MAX_SAFE_INTEGER) -
+        (secondArtwork.pinOrder ?? Number.MAX_SAFE_INTEGER),
+    );
+  const chronologicalArtwork = filteredArtwork
+    .filter((item) => !item.pinned)
     .sort((firstArtwork, secondArtwork) =>
       secondArtwork.date.localeCompare(firstArtwork.date),
     );
+  const orderedArtwork = [...pinnedArtwork, ...chronologicalArtwork];
 
   return (
     <main className="min-h-screen bg-background px-6 py-4 text-foreground lg:py-10">
@@ -38,7 +47,7 @@ export default function Gallery({ artwork }: { artwork: Artwork[] }) {
           {heading}
         </h1>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-6">
-          {filteredArtwork.map((item) => (
+          {orderedArtwork.map((item) => (
             <article
               key={item.id}
               className="flex flex-col"
@@ -99,6 +108,14 @@ export default function Gallery({ artwork }: { artwork: Artwork[] }) {
                       {item.date.slice(0, 4)}
                     </span>
                   </span>
+                  {item.pinned && (
+                    <Pin
+                      aria-hidden="true"
+                      size={22}
+                      fill="currentColor"
+                      className="pointer-events-none absolute left-3 top-3 z-10 text-foreground drop-shadow-[0_1px_2px_rgb(0_0_0_/_0.5)]"
+                    />
+                  )}
                 </div>
               </Link>
             </article>

@@ -2,11 +2,12 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Pencil, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Pencil, Pin, Trash2 } from "lucide-react";
 import type { KeyboardEvent } from "react";
 import { useState } from "react";
 import {
   deleteArtwork,
+  toggleArtworkPin,
   toggleArtworkVisibility,
 } from "../app/admin/artwork/actions";
 import { getGalleryImage } from "../utils/artMedia";
@@ -19,6 +20,7 @@ type ArtworkAdminRowData = {
   images: ArtMedia[];
   galleryImage?: string;
   visible: boolean;
+  pinned: boolean;
   categories: string[];
 };
 
@@ -32,6 +34,8 @@ export default function ArtworkAdminRow({
   const [isDeleting, setIsDeleting] = useState(false);
   const [isTogglingVisibility, setIsTogglingVisibility] = useState(false);
   const [isVisible, setIsVisible] = useState(artwork.visible);
+  const [isTogglingPin, setIsTogglingPin] = useState(false);
+  const [isPinned, setIsPinned] = useState(artwork.pinned);
   const galleryImage = getGalleryImage(artwork);
   const imageUrl =
     typeof galleryImage === "string" ? galleryImage : galleryImage?.url;
@@ -68,6 +72,18 @@ export default function ArtworkAdminRow({
       router.refresh();
     } finally {
       setIsTogglingVisibility(false);
+    }
+  }
+
+  async function handleTogglePin(event: React.MouseEvent<HTMLButtonElement>) {
+    event.stopPropagation();
+    setIsTogglingPin(true);
+    try {
+      await toggleArtworkPin(artwork.id);
+      setIsPinned((currentPinned) => !currentPinned);
+      router.refresh();
+    } finally {
+      setIsTogglingPin(false);
     }
   }
 
@@ -124,6 +140,22 @@ export default function ArtworkAdminRow({
           ) : (
             <EyeOff aria-hidden="true" size={16} />
           )}
+        </button>
+        <button
+          type="button"
+          aria-label={`${isPinned ? "Unpin" : "Pin"} ${artwork.title}`}
+          title={`${isPinned ? "Unpin" : "Pin"} ${artwork.title}`}
+          disabled={isTogglingPin}
+          onClick={handleTogglePin}
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-sidebar-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60 ${
+            isPinned ? "text-foreground" : "text-muted-foreground"
+          }`}
+        >
+          <Pin
+            aria-hidden="true"
+            size={16}
+            fill={isPinned ? "currentColor" : "none"}
+          />
         </button>
         <button
           type="button"

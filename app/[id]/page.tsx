@@ -66,6 +66,8 @@ export default async function ArtworkPage({
         images: data.images as Artwork["images"],
         galleryImage: data.gallery_image ?? undefined,
         visible: data.visible,
+        pinned: data.pinned,
+        pinOrder: data.pin_order,
         categories: (data.artwork_categories as ArtworkCategoryRow[]).map(
           (category) => category.category_id,
         ),

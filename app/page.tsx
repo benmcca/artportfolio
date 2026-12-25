@@ -23,6 +23,8 @@ export default async function Home() {
     images: item.images as Artwork["images"],
     galleryImage: item.gallery_image ?? undefined,
     visible: item.visible,
+    pinned: item.pinned,
+    pinOrder: item.pin_order,
     categories: (item.artwork_categories as ArtworkCategoryRow[]).map(
       (category) => category.category_id,
     ),

@@ -117,6 +117,121 @@ export async function deleteArtwork(artworkId: number) {
   redirect("/admin");
 }
 
+async function compactPinnedArtworkOrder(
+  supabase: NonNullable<Awaited<ReturnType<typeof getAdminClient>>>,
+) {
+  const { data: pinnedArtwork, error } = await supabase
+    .from("artwork")
+    .select("id")
+    .eq("pinned", true)
+    .order("pin_order", { ascending: true })
+    .order("id", { ascending: true });
+  if (error) throw new Error(error.message);
+
+  const updates = (pinnedArtwork ?? []).map((item, index) =>
+    supabase
+      .from("artwork")
+      .update({ pin_order: index + 1 })
+      .eq("id", item.id),
+  );
+  const results = await Promise.all(updates);
+  const updateError = results.find((result) => result.error)?.error;
+  if (updateError) throw new Error(updateError.message);
+}
+
+export async function toggleArtworkPin(artworkId: number) {
+  if (!Number.isInteger(artworkId) || artworkId <= 0) {
+    throw new Error("The artwork id is invalid.");
+  }
+
+  const supabase = await getAdminClient();
+  if (!supabase) throw new Error("You are not authorized to do that.");
+
+  const { data: artwork, error: fetchError } = await supabase
+    .from("artwork")
+    .select("pinned")
+    .eq("id", artworkId)
+    .maybeSingle();
+  if (fetchError) throw new Error(fetchError.message);
+  if (!artwork) throw new Error("The artwork could not be found.");
+
+  if (artwork.pinned) {
+    const { error } = await supabase
+      .from("artwork")
+      .update({ pinned: false, pin_order: null })
+      .eq("id", artworkId);
+    if (error) throw new Error(error.message);
+    await compactPinnedArtworkOrder(supabase);
+    return;
+  }
+
+  const { data: lastPinned, error: lastPinnedError } = await supabase
+    .from("artwork")
+    .select("pin_order")
+    .eq("pinned", true)
+    .order("pin_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (lastPinnedError) throw new Error(lastPinnedError.message);
+
+  const { error } = await supabase
+    .from("artwork")
+    .update({
+      pinned: true,
+      pin_order: (lastPinned?.pin_order ?? 0) + 1,
+    })
+    .eq("id", artworkId);
+  if (error) throw new Error(error.message);
+}
+
+export async function reorderPinnedArtwork(
+  artworkId: number,
+  targetArtworkId: number,
+) {
+  if (
+    !Number.isInteger(artworkId) ||
+    artworkId <= 0 ||
+    !Number.isInteger(targetArtworkId) ||
+    targetArtworkId <= 0 ||
+    artworkId === targetArtworkId
+  ) {
+    throw new Error("The artwork ids are invalid.");
+  }
+
+  const supabase = await getAdminClient();
+  if (!supabase) throw new Error("You are not authorized to do that.");
+
+  const { data: pinnedArtwork, error: pinnedArtworkError } = await supabase
+    .from("artwork")
+    .select("id")
+    .eq("pinned", true)
+    .order("pin_order", { ascending: true })
+    .order("id", { ascending: true });
+  if (pinnedArtworkError) throw new Error(pinnedArtworkError.message);
+
+  const artworkIds = pinnedArtwork.map((item) => item.id);
+  const sourceIndex = artworkIds.indexOf(artworkId);
+  const targetIndex = artworkIds.indexOf(targetArtworkId);
+  if (sourceIndex === -1 || targetIndex === -1) {
+    throw new Error("The pinned artwork could not be found.");
+  }
+
+  const [movedArtwork] = artworkIds.splice(sourceIndex, 1);
+  artworkIds.splice(artworkIds.indexOf(targetArtworkId), 0, movedArtwork);
+
+  const updates = artworkIds.map((id, index) =>
+    supabase
+      .from("artwork")
+      .update({ pin_order: index + 1 })
+      .eq("id", id),
+  );
+  const results = await Promise.all(updates);
+  const updateError = results.find((result) => result.error)?.error;
+  if (updateError) throw new Error(updateError.message);
+
+  redirect("/admin");
+}
+
 export async function toggleArtworkVisibility(artworkId: number) {
   if (!Number.isInteger(artworkId) || artworkId <= 0) {
     throw new Error("The artwork id is invalid.");

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import ArtworkAdminRow from "../../components/ArtworkAdminRow";
 import CategoryManager from "../../components/CategoryManager";
+import PinnedArtworkManager from "../../components/PinnedArtworkManager";
 import { createSupabaseServerClient } from "../../utils/supabase/server";
 import type { Artwork, ArtCategory } from "../../utils/artwork";
 
@@ -22,7 +23,7 @@ export default async function AdminPage() {
   const { data: artworkRows, error: artworkError } = await supabase
     .from("artwork")
     .select(
-      "id, title, date, images, gallery_image, visible, artwork_categories(category:categories(name))",
+      "id, title, date, images, gallery_image, visible, pinned, pin_order, artwork_categories(category:categories(name))",
     )
     .order("date", { ascending: false });
 
@@ -47,6 +48,8 @@ export default async function AdminPage() {
     images: item.images as Artwork["images"],
     galleryImage: item.gallery_image ?? undefined,
     visible: item.visible,
+    pinned: item.pinned,
+    pinOrder: item.pin_order,
     categories: (item.artwork_categories as ArtworkCategoryRow[]).flatMap(
       ({ category }) =>
         Array.isArray(category)
@@ -90,8 +93,16 @@ export default async function AdminPage() {
               ))}
             </div>
           </section>
-          <div className="lg:col-span-3">
+          <div className="flex flex-col gap-6 lg:col-span-3">
             <CategoryManager categories={categoryRows as ArtCategory[]} />
+            <PinnedArtworkManager
+              artwork={[...artwork]
+                .filter((item) => item.pinned)
+                .sort(
+                  (firstArtwork, secondArtwork) =>
+                    (firstArtwork.pinOrder ?? 0) - (secondArtwork.pinOrder ?? 0),
+                )}
+            />
           </div>
         </div>
       </div>
